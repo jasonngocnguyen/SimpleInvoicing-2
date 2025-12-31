@@ -1,0 +1,118 @@
+This pseudo-code outlines the logical flow for each of your four modules. Since you're using SQL, think of these as the "blueprints" for the functions you'll eventually write.
+1. Home Page (The Router)
+
+The goal of this page is to act as the central hub and direct the user to the correct module.
+
+    Logic Flow:
+
+        START loop
+
+        DISPLAY a welcome message and a menu of options:
+
+            [1] Create New Invoice
+
+            [2] View All Invoices
+
+            [3] View Overdue Invoices
+
+            [4] Exit Application
+
+        PROMPT user for an input (e.g., "Enter choice 1-4")
+
+        IF choice is 1: GOTO Create Invoice Page
+
+        IF choice is 2: GOTO List All Invoices Page
+
+        IF choice is 3: GOTO Overdue Invoices Page
+
+        IF choice is 4: END program
+
+        ELSE: Display "Invalid input" and return to menu
+
+2. Create Invoice
+
+This module captures data and performs two distinct actions: one for the user (PDF) and one for the system (Database).
+
+    Logic Flow:
+
+        PROMPT user for Invoice Details:
+
+            Client Name, Invoice Date, Due Date, Line Item Descriptions, and Amounts.
+
+        CALCULATE the Total Amount:
+
+            Total=∑(Line Item Amounts)
+
+        GENERATE a unique Invoice Number (e.g., INV-001).
+
+        ACTION: Save to Database
+
+            Open connection to SQL database.
+
+            INSERT a new record into "Invoices" table with status "Unpaid".
+
+            Close database connection.
+
+        ACTION: Generate PDF
+
+            Load a PDF template.
+
+            Map the user input data to the PDF fields.
+
+            SAVE the PDF file to a local folder (e.g., /invoices/INV-001.pdf).
+
+        DISPLAY "Invoice successfully created and saved."
+
+        RETURN to Home Page.
+
+3. List of All Invoices
+
+This page acts as your primary management dashboard where you can change the "state" of an invoice.
+
+    Logic Flow:
+
+        ACTION: Fetch Data
+
+            QUERY the database: SELECT * FROM Invoices.
+
+        DISPLAY all records in a table format (ID, Client, Amount, Status).
+
+        PROMPT user: "Enter an Invoice ID to manage or [B] to go back."
+
+        IF user selects an ID:
+
+            ASK user for action: [P] Mark as Paid, [V] Void Invoice.
+
+            IF [P]:
+
+                UPDATE the database record: SET status = 'Paid' WHERE id = SelectedID.
+
+            IF [V]:
+
+                UPDATE the database record: SET status = 'Void' WHERE id = SelectedID.
+
+        DISPLAY "Record updated successfully."
+
+        REFRESH the list.
+
+4. Overdue Invoices
+
+This is essentially a "filtered view" of your list page, focusing only on exceptions.
+
+    Logic Flow:
+
+        GET the current date (Today).
+
+        ACTION: Fetch Data
+
+            QUERY the database: SELECT * FROM Invoices WHERE status = 'Unpaid' AND due_date < Today.
+
+        IF results are empty:
+
+            DISPLAY "No overdue invoices found. Great job!"
+
+        ELSE:
+
+            DISPLAY the results in a table, highlighting the number of days overdue.
+
+        PROMPT user to press any key to return to the Home Page.
